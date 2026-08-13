@@ -1,0 +1,45 @@
+# configs/serving_config.yaml
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  workers: 1
+
+model:
+  name: gpt2                   # model to serve
+  dtype: float16               # float32 | float16 | bfloat16
+  device: cuda                 # cuda | cpu
+
+speculative_decoding:
+  enabled: true
+  draft_model: gpt2            # small draft model
+  n_draft_tokens: 5            # tokens to propose per step
+  temperature: 1.0             # sampling temperature for verification
+
+quantization:
+  enabled: false               # set true after running quantize.py
+  bits: 4
+  quantized_model_path: checkpoints/gptq_4bit/
+
+kv_cache:
+  max_num_blocks: 1000         # total KV cache blocks in memory
+  block_size: 16               # tokens per KV cache block
+  use_int8_kv: false           # quantize KV cache to INT8
+
+continuous_batching:
+  max_batch_size: 32
+  max_waiting_tokens: 50       # max tokens to wait before scheduling
+  scheduler: fcfs              # fcfs | priority
+
+generation:
+  max_new_tokens: 512
+  temperature: 0.8
+  top_p: 0.95
+  top_k: 50
+  repetition_penalty: 1.1
+
+monitoring:
+  prometheus_enabled: true
+  prometheus_port: 9090
+  log_latency: true
+  latency_percentiles: [50, 95, 99]
